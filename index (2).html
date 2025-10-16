@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flicker Hub Key Generator</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2a004d, #500080);
+      font-family: 'Arial Black', sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 40px;
+      text-shadow: 0 0 20px #b366ff;
+    }
+
+    button {
+      background-color: #b366ff;
+      border: none;
+      padding: 15px 40px;
+      color: white;
+      font-size: 1.5em;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 25px #b366ff;
+      transition: 0.2s;
+      font-family: 'Fredoka One', cursive;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px #d599ff;
+    }
+
+    #key {
+      margin-top: 30px;
+      font-size: 1.2em;
+      background-color: rgba(0,0,0,0.3);
+      padding: 10px 20px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cubeCanvas"></canvas>
+  <h1>🔑 Key Generator Flicker System</h1>
+  <button id="generateBtn">Generate Key</button>
+  <div id="key"></div>
+
+  <script>
+    // === 3D Falling Cube Background ===
+    const canvas = document.getElementById('cubeCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let cubes = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Cube {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.z = Math.random() * 2;
+        this.size = Math.random() * 10 + 5;
+        this.speed = Math.random() * 0.5 + 0.3;
+        this.color = `rgba(180,100,255,${Math.random() * 0.6 + 0.2})`;
+      }
+
+      update() {
+        this.y += this.speed;
+        if (this.y > height) this.y = -this.size;
+      }
+
+      draw() {
+        const s = this.size * this.z;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, s, s);
+      }
+    }
+
+    for (let i = 0; i < 120; i++) {
+      cubes.push(new Cube());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      cubes.forEach(c => {
+        c.update();
+        c.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // === Key Generator Logic ===
+    const keyDisplay = document.getElementById('key');
+    const button = document.getElementById('generateBtn');
+
+    function generateKey() {
+      const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      let key = 'ML_';
+      for (let i = 0; i < 40; i++) {
+        key += charset.charAt(Math.floor(Math.random() * charset.length));
+      }
+      return key;
+    }
+
+    button.addEventListener('click', () => {
+      const newKey = generateKey();
+      keyDisplay.textContent = newKey;
+      keyDisplay.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
